@@ -1,0 +1,7 @@
+{
+  "name": "ChromaCheck",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
