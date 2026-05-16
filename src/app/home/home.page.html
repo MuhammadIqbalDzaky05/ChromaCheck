@@ -1,20 +1,50 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="main-content">
+  <div class="overlay" *ngIf="!gameStarted && !testFinished">
+    <div class="selection-card">
+      <div class="brand-badge">ChromaCheck</div>
+      <h1>Game buta warna</h1>
+      <p>Selesaikan {{ totalQuestions }} soal untuk melihat hasil</p>
+      
+      <ion-button expand="block" mode="ios" class="btn-level easy" (click)="startGame('easy')">EASY</ion-button>
+      <ion-button expand="block" mode="ios" class="btn-level medium" (click)="startGame('medium')">MEDIUM</ion-button>
+      <ion-button expand="block" mode="ios" class="btn-level hard" (click)="startGame('hard')">HARD</ion-button>
+    </div>
+  </div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <div *ngIf="gameStarted">
+    <div class="header-section">
+      <div class="progress-info">Soal {{ currentQuestion }} dari {{ totalQuestions }}</div>
+      <div class="score-container" [class.animate-pulse]="isCorrect" [class.animate-shake]="isWrong">
+        <p class="score-label">LEVEL: {{ selectedLevelName }}</p>
+        <h1 class="score-value">{{ score }}</h1>
+      </div>
+    </div>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+    <div class="game-container">
+      <div class="grid-wrapper">
+        <div 
+          *ngFor="let box of boxes; let i = index" 
+          [style.background-color]="i === targetIndex ? differentColor : baseColor"
+          (click)="checkAnswer(i)"
+          class="color-box ion-activatable ripple-parent">
+          <ion-ripple-effect></ion-ripple-effect>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" *ngIf="testFinished">
+    <div class="result-card">
+      <div class="grade-circle">
+        <span class="grade-number">{{ finalGrade }}</span>
+        <span class="grade-label">NILAI</span>
+      </div>
+      <h2>{{ levelCategory }}</h2>
+      <p>Anda menjawab benar {{ score }} dari {{ totalQuestions }} soal pada tingkat {{ selectedLevelName }}.</p>
+      
+      <ion-button mode="ios" expand="block" (click)="resetToMenu()" color="primary" class="ion-margin-top">
+        Kembali ke Menu
+      </ion-button>
+    </div>
   </div>
 </ion-content>
