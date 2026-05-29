@@ -2,7 +2,7 @@
   <div class="overlay" *ngIf="!gameStarted && !testFinished">
     <div class="selection-card">
       <div class="brand-badge">ChromaCheck</div>
-      <h1>Game buta warna</h1>
+      <h1>Game Buta Warna</h1>
       <p>Selesaikan {{ totalQuestions }} soal untuk melihat hasil</p>
       
       <ion-button expand="block" mode="ios" class="btn-level easy" (click)="startGame('easy')">EASY</ion-button>
@@ -11,7 +11,7 @@
     </div>
   </div>
 
-  <div *ngIf="gameStarted">
+  <div *ngIf="gameStarted" class="game-play-screen">
     <div class="header-section">
       <div class="progress-info">Soal {{ currentQuestion }} dari {{ totalQuestions }}</div>
       <div class="score-container" [class.animate-pulse]="isCorrect" [class.animate-shake]="isWrong">
@@ -23,7 +23,7 @@
     <div class="game-container">
       <div class="grid-wrapper">
         <div 
-          *ngFor="let box of boxes; let i = index" 
+          *ngFor="let x of [0,1,2,3,4,5,6,7,8]; let i = index" 
           [style.background-color]="i === targetIndex ? differentColor : baseColor"
           (click)="checkAnswer(i)"
           class="color-box ion-activatable ripple-parent">

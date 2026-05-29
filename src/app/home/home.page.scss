@@ -1,6 +1,31 @@
 .main-content {
   --background: #0f172a;
   color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+/* --- FIX STATUS BAR & NOTCH OVERLAP ENGINE --- */
+.game-play-screen {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Otomatis mendeteksi tinggi notch HP + padding tambahan agar presisi */
+  padding-top: calc(env(safe-area-inset-top, 0px) + 25px);
+  box-sizing: border-box;
+}
+
+.game-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 .brand-badge {
@@ -10,45 +35,166 @@
   border-radius: 50px;
   font-size: 10px;
   font-weight: bold;
-  margin-bottom: 10px;
+  margin-bottom: 15px;
 }
 
 .selection-card {
   background: #1e293b;
-  padding: 40px 20px;
+  padding: 30px 20px;
   border-radius: 30px;
   text-align: center;
-  width: 90%;
+  width: 100%;
   max-width: 400px;
   box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  box-sizing: border-box;
 
-  h1 { font-weight: 800; margin-bottom: 5px; }
-  p { opacity: 0.6; margin-bottom: 30px; }
+  h1 { 
+    font-size: 1.8rem;
+    font-weight: 800; 
+    margin-bottom: 5px; 
+    color: white;
+  }
+  p { 
+    font-size: 0.9rem;
+    opacity: 0.6; 
+    margin-bottom: 25px; 
+  }
 }
 
 .btn-level {
   --border-radius: 15px;
-  margin-bottom: 10px;
-  height: 55px;
+  margin-bottom: 12px;
+  height: 50px;
   font-weight: bold;
   font-size: 16px;
+  width: 100%;
   
   &.easy { --background: #2dd36f; }
   &.medium { --background: #ffc409; --color: #000; }
   &.hard { --background: #eb445a; }
 }
 
-.level-indicator {
-  margin-top: 40px;
-  font-size: 12px;
-  letter-spacing: 2px;
-  opacity: 0.5;
+.header-section {
+  width: 100%;
+  max-width: 340px;
   text-align: center;
 }
 
-/* Animasi Pulse (Benar) */
+.progress-info {
+  font-size: 14px;
+  font-weight: bold;
+  color: #3880ff;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+.score-container {
+  display: inline-block;
+  transition: all 0.2s ease;
+}
+
+.score-value {
+  font-size: 4rem;
+  margin: 0;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.score-label { 
+  margin: 0 0 5px 0;
+  opacity: 0.6; 
+  font-size: 12px; 
+  letter-spacing: 1px;
+}
+
+.grid-wrapper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 340px;
+  margin: 20px auto;
+  box-sizing: border-box;
+}
+
+.color-box {
+  aspect-ratio: 1/1;
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+  
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(15, 23, 42, 0.98);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.result-card {
+  background: #1e293b;
+  padding: 35px 20px;
+  border-radius: 30px;
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  box-sizing: border-box;
+  
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 15px 0 10px;
+  }
+  
+  p {
+    font-size: 0.95rem;
+    opacity: 0.7;
+    line-height: 1.4;
+  }
+}
+
+.grade-circle {
+  width: 130px;
+  height: 130px;
+  border: 6px solid #3880ff;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 15px;
+  background: rgba(56, 128, 255, 0.08);
+
+  .grade-number {
+    font-size: 2.8rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+  }
+  .grade-label {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    opacity: 0.7;
+    margin-top: 4px;
+  }
+}
+
+/* --- ANIMASI ENGINE --- */
 .animate-pulse {
-  animation: pulse 0.4s ease;
+  animation: pulse 0.4s ease-in-out;
 }
 @keyframes pulse {
   0% { transform: scale(1); }
@@ -56,89 +202,30 @@
   100% { transform: scale(1); }
 }
 
-/* Animasi Shake (Salah) */
 .animate-shake {
-  animation: shake 0.4s ease;
+  animation: shake 0.4s ease-in-out;
 }
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-10px); color: #eb445a; }
-  75% { transform: translateX(10px); color: #eb445a; }
+  25% { transform: translateX(-8px); color: #eb445a; }
+  75% { transform: translateX(8px); color: #eb445a; }
 }
 
-/* Score styling */
-.score-value {
-  font-size: 5rem;
-  margin: 0;
-  text-align: center;
-  font-weight: 800;
-}
-
-.score-label { text-align: center; margin-bottom: -10px; opacity: 0.6; font-size: 12px; }
-
-.grid-wrapper {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  width: 100%;
-  max-width: 350px;
-  margin: 40px auto;
-}
-
-.color-box {
-  aspect-ratio: 1/1;
-  border-radius: 15px;
-  position: relative;
-  overflow: hidden;
-}
-
-.overlay {
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(15, 23, 42, 0.95);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-
-.result-card {
-  text-align: center;
-  .final-score { font-size: 6rem; font-weight: 800; margin: 20px 0; }
-}
-
-/* Tambahan untuk Lingkaran Nilai di Hasil Akhir */
-.grade-circle {
-  width: 150px;
-  height: 150px;
-  border: 8px solid #3880ff;
-  border-radius: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 20px;
-  background: rgba(56, 128, 255, 0.1);
-
-  .grade-number {
-    font-size: 3.5rem;
-    font-weight: 800;
-    color: #fff;
-    line-height: 1;
+/* --- RESPONSIVE LAYOUT UNTUK DEVICE RAMPING/KECIL --- */
+@media (max-width: 360px) {
+  .selection-card, .result-card {
+    padding: 20px 15px;
   }
-  .grade-label {
-    font-size: 0.8rem;
-    letter-spacing: 2px;
-    opacity: 0.7;
+  .score-value {
+    font-size: 3rem;
+  }
+  .grid-wrapper {
+    max-width: 280px;
+    gap: 8px;
+  }
+  .grade-circle {
+    width: 110px;
+    height: 110px;
+    .grade-number { font-size: 2.2rem; }
   }
 }
-
-.progress-info {
-  text-align: center;
-  margin-top: 30px;
-  font-size: 14px;
-  font-weight: bold;
-  color: #3880ff;
-}
-
-/* Sisanya gunakan style SCSS yang sudah saya berikan sebelumnya */

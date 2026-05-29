@@ -1,4 +1,4 @@
-import { Component, QueryList, ViewChildren } from '@angular/core';
+import { Component, QueryList, ViewChildren, OnInit } from '@angular/core'; 
 import { IonRouterOutlet, Platform } from '@ionic/angular';
 import { App } from '@capacitor/app';
 import { Router } from '@angular/router';
@@ -9,8 +9,9 @@ import { Router } from '@angular/router';
   styleUrls: ['app.component.scss'],
   standalone: false,
 })
-export class AppComponent {
-  // Kita butuh ini untuk mengecek apakah bisa kembali ke halaman sebelumnya
+export class AppComponent implements OnInit { 
+  
+  // Ambil referensi router outlet dari template HTML
   @ViewChildren(IonRouterOutlet) routerOutlets!: QueryList<IonRouterOutlet>;
 
   constructor(
@@ -22,22 +23,38 @@ export class AppComponent {
 
   initializeApp() {
     this.platform.ready().then(() => {
+      console.log('Platform siap!');
+    });
+  }
+
+  ngOnInit() {
+    this.platform.ready().then(() => {
       this.setupBackButton();
     });
   }
 
   setupBackButton() {
-    // Mendengarkan tombol back fisik Android
-    App.addListener('backButton', ({ canGoBack }) => {
-      this.routerOutlets.forEach((outlet: IonRouterOutlet) => {
-        if (outlet && outlet.canGoBack()) {
-          // Jika ada riwayat halaman (misal dari History ke Home), maka kembali
-          outlet.pop();
-        } else if (this.router.url === '/home') {
-          // Jika sudah di Home dan tekan back lagi, aplikasi tertutup
-          App.exitApp();
-        }
-      });
+    // Mendengarkan interaksi tombol back fisik Android
+    App.addListener('backButton', () => {
+      let backButtonHandled = false;
+
+      // PENGAMAN 1: Pastikan routerOutlets tidak null/undefined sebelum melakukan perulangan (Anti-Crash Robot Google)
+      if (this.routerOutlets && this.routerOutlets.length > 0) {
+        this.routerOutlets.forEach((outlet: IonRouterOutlet) => {
+          if (outlet && outlet.canGoBack()) {
+            // Jika ada riwayat halaman, kembali ke halaman sebelumnya
+            outlet.pop();
+            backButtonHandled = true;
+          }
+        });
+      }
+
+      // PENGAMAN 2: Cek rute halaman utama secara fleksibel (Akomodasi rute '/' atau '/home')
+      const currentUrl = this.router.url;
+      if (!backButtonHandled && (currentUrl === '/home' || currentUrl === '/')) {
+        console.log('Aplikasi ditutup dengan aman melalui tombol back fisik.');
+        App.exitApp();
+      }
     });
   }
 }
